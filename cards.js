@@ -1,6 +1,6 @@
 /* Metatron chat cards. One renderer for the Metatron skills in Claude: the assistant passes data, this draws the card. */
 (function () {
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0';
   var CSS = [
     '.bl{--f:Inter,var(--font-sans,system-ui),sans-serif;font-family:var(--f);letter-spacing:-.01em;display:grid;gap:12px;padding:4px 0;color:var(--text-primary)}',
     '.bl *{box-sizing:border-box}',
@@ -2326,6 +2326,278 @@
       + '<div class="bl-muted" style="font-size:12px">' + e([D.beta, D.disclaimer].filter(Boolean).join(' ')) + '</div>';
     K.$('hb').innerHTML = mxBar(C.map(function (c) { return { name: c.symbol, p: c.weight_bps }; }));
     K.done();
+  };
+
+  /* ---------- Grow Studio: CMO Agents, Exchange listing and Influencers, run from the chat ----------
+     The Launchpad Grow tools return these cards as data (card, token, plan, actions). Every button sends one
+     sentence, "{label}: {tool} {json}", and the skill calls exactly that tool with exactly that JSON, so a tap
+     and a typed request run the same owner, plan and Guardian checks on the server. */
+
+  CSS += '\n' + [
+    '.gs-room{display:grid;gap:8px}.gs-big{font:600 34px/1 var(--f);letter-spacing:-.03em;font-variant-numeric:tabular-nums}',
+    '.gs-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gs-sp{margin-inline-start:auto}',
+    '.gs-txt{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.gs-why{border-inline-start:3px solid #8EC5FB;padding:2px 0 2px 10px;font-size:13px;color:#4A6488}.bl-night .gs-why{color:#B9CCE6}',
+    '.gs-flash{border-radius:14px;padding:10px 14px;background:#E8FBF3;color:#0B7A52;font:500 14px/1.4 var(--f)}',
+    '.gs-hold{border-radius:12px;padding:8px 12px;background:#FFF4E0;color:#8A5300;font-size:13px;line-height:1.45}',
+    '.gs-meter{height:6px;border-radius:999px;background:#13233F;overflow:hidden}.gs-meter span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3A92FC,#B7C4FF)}',
+    '.gs-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}',
+    '.gs-list{display:grid;gap:0}.gs-li{display:grid;gap:6px;padding:12px 0;border-top:1px solid #1B2C4B}.gs-li:first-child{border-top:0;padding-top:4px}',
+    '.bl-white .gs-li{border-top-color:#EEF2F7}',
+    '.gs-ta{display:block;width:100%!important;min-height:96px;padding:10px 12px!important;border:1px solid #DCE7F7!important;border-radius:12px!important;background:#fff!important;color:#0B2840!important;font:400 14px/1.5 var(--f)!important;resize:vertical}',
+    '.gs-ta:focus{border-color:#3A92FC!important;outline:2px solid #BFDBFE}',
+    '.gs-ring{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 10px var(--f);color:#EEF4FF;background:conic-gradient(var(--c) calc(var(--v)*1%),#1B2C4B 0)}',
+    '.gs-ring b{width:24px;height:24px;border-radius:50%;background:#071226;display:grid;place-items:center;font-weight:600}',
+    '.bl-white .gs-ring{color:#0B2840;background:conic-gradient(var(--c) calc(var(--v)*1%),#E6EEF9 0)}.bl-white .gs-ring b{background:#fff}',
+    '.gs-venue{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid #1B2C4B;background:#0B1A36;color:#EEF4FF;font:500 14px var(--f);cursor:pointer}',
+    '.gs-venue:hover{border-color:#3A92FC}.gs-venue small{font-size:11px;color:#8EC5FB}',
+    '.gs-orbit{display:block;width:100%;max-width:420px;margin:0 auto}.gs-orbit circle[data-v]{cursor:pointer}',
+    '.gs-av{flex:none;width:40px;height:40px;border-radius:50%;background:#E3EFFF;color:#0A6FCC;display:grid;place-items:center;font:600 15px var(--f);overflow:hidden}.gs-av img{width:100%;height:100%;object-fit:cover}',
+    '.gs-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}.gs-check i{margin-top:2px}',
+    '.gs-q{border-inline-start:3px solid #DCE7F7;padding:4px 0 4px 10px;font-size:13px;line-height:1.5;color:#4A6488;white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.gs-img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid #DCE7F7}',
+    '.gs-cb{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}.gs-cb input{margin-top:3px;width:16px;height:16px;flex:none;accent-color:#1F6FE5}',
+    '@media (max-width:520px){.gs-big{font-size:28px}}'
+  ].join('\n');
+
+  Object.assign(HE, {
+    gsStudio: 'Grow Studio', gsStudioSub: 'שיווק, בורסות ויוצרים, מנוהלים מהצ\'אט הזה.', gsOpenApp: 'פתח ב-Launchpad', gsStart: 'התחל ב-Launchpad',
+    gsCmo: 'סוכני CMO', gsCex: 'רישום בבורסות', gsKol: 'משפיענים', gsApprove: 'אשר', gsRewrite: 'שכתב', gsEdit: 'ערוך', gsSkip: 'דלג', gsSaveEdit: 'שמור את העריכה', gsCancel: 'ביטול',
+    gsNewVersion: 'גרסה חדשה', gsKeepNew: 'שמור את הגרסה החדשה', gsKeepOld: 'השאר את הקודמת', gsScheduled: 'מתוזמן', gsPostsMonth: 'פוסטים החודש', gsOf: 'מתוך',
+    gsConnected: 'מחובר', gsNotConnected: 'לא מחובר', gsPubOn: 'פרסום פעיל', gsPubOff: 'הפרסום כבוי', gsTapAgain: 'הקש שוב כדי לאשר', gsWeek: 'המספרים של השבוע',
+    gsPublished: 'פורסמו', gsImpressions: 'חשיפות', gsEngagements: 'מעורבות', gsClicks: 'קליקים', gsHolders: 'מחזיקים', gsBest: 'הפוסט הטוב ביותר', gsRecent: 'פוסטים אחרונים', gsBio: 'הקישור בביו', gsCopy: 'העתק', gsCopied: 'הועתק',
+    gsNextFix: 'התיקון הבא שלך', gsFixIt: 'תקן ב-Launchpad', gsPath: 'המסלול המומלץ', gsPack: 'חבילת הרישום', gsReady: 'מוכן להגשה', gsClose: 'קרוב', gsNotYet: 'עוד לא', gsBackOrbit: 'חזרה לאורביט',
+    gsApply: 'פתח את הטופס הרשמי', gsChecklist: 'מה הבורסה מבקשת', gsAsks: 'מה הבורסה מפרסמת', gsSafety: 'איך לזהות קשר אמיתי', gsAnswers: 'התשובות שלך', gsTracker: 'מעקב', gsCost: 'עלות', gsTimeline: 'זמנים', gsMethod: 'איך מגישים',
+    gsBuild: 'בנה ב-Launchpad', gsFiles: 'קבצים', gsNeedsYou: 'צריך אותך', gsSteps: 'הצעדים שלך',
+    gsFind: 'מצא יוצרים', gsSearchesLeft: 'חיפושים שנותרו היום', gsKeywords: 'נושאים, מופרדים בפסיקים', gsFollowers: 'עוקבים', gsRate: 'טווח מחיר משוער', gsFit: 'התאמה',
+    gsOpenX: 'פתח ב-X', gsToday: 'הצעדים של היום', gsUpcoming: 'בהמשך', gsDone: 'בוצעו', gsBrief: 'הבריף ליוצרים', gsGoal: 'המטרה', gsChannels: 'ערוצים', gsMessage: 'המסר', gsComp: 'התשלום ליוצר', gsSaveBrief: 'שמור את הבריף', gsClauses: 'סעיפים נעולים', gsDeliveries: 'פוסטים שפורסמו'
+  });
+
+  /* A tap sends "{label}: {tool} {json}". */
+  var gsSay = function (a, args) { return (a.label || a.tool) + ': ' + a.tool + ' ' + JSON.stringify(args || a.args || {}); };
+  var gsBtn = function (a, cls, extra) { if (!a || !a.tool) return ''; var c = cls || (a.kind === 'primary' ? 'a' : 'o sm'); return '<button class="bl-pill ' + c + '" data-gs="' + e(gsSay(a)) + '"' + (a.confirm ? ' data-confirm="' + e(a.confirm) + '"' : '') + (extra || '') + '>' + e(a.label) + '</button>'; };
+  var gsWire = function (root, K) {
+    root.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-gs]'); if (!b || b.disabled) return;
+      ev.preventDefault();
+      if (b.dataset.confirm && b.dataset.armed !== '1') { b.dataset.armed = '1'; b.dataset.label = b.textContent; b.textContent = K.L('gsTapAgain', 'Tap again to confirm'); b.title = b.dataset.confirm; setTimeout(function () { if (b.dataset.armed === '1') { b.dataset.armed = ''; b.textContent = b.dataset.label; } }, 6000); return; }
+      say(b.dataset.gs);
+    });
+    root.addEventListener('click', function (ev) {
+      var c = ev.target.closest('[data-copy]'); if (!c) return; ev.preventDefault();
+      var t = c.dataset.copy, done = function () { var o = c.textContent; c.textContent = K.L('gsCopied', 'Copied'); setTimeout(function () { c.textContent = o; }, 1400); };
+      try { navigator.clipboard.writeText(t).then(done, done); } catch (_) { done(); }
+    });
+  };
+  var gsHero = function (K, tok, kick, title, sub) {
+    tok = tok || {};
+    return '<div style="display:flex;gap:12px;align-items:center"><span class="gs-av" style="width:46px;height:46px;background:#fff;color:#1F6FE5" aria-hidden="true">' + e(String(tok.symbol || tok.name || 'T').slice(0, 2).toUpperCase()) + '</span><div style="min-width:0"><div style="font:600 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:#DCEBFF">' + e(kick) + '</div><div dir="auto" style="font:600 22px/1.15 var(--f);letter-spacing:-.02em">' + e(tok.name || '') + ' <span style="font-weight:500;font-size:15px;color:#DCEBFF">' + e(tok.symbol || '') + '</span></div></div></div>'
+      + (title ? '<div dir="auto" style="font:600 18px/1.3 var(--f);margin-top:14px">' + e(title) + '</div>' : '')
+      + (sub ? '<div dir="auto" style="font-size:14px;line-height:1.45;color:#DCEBFF;margin-top:4px">' + e(sub) + '</div>' : '');
+  };
+  var gsPlan = function (p) { if (!p) return ''; return '<span class="bl-tag ' + (p.active ? 't-ok' : 't-mid') + '">' + e(p.active ? (p.line || p.name) : (p.line || 'Not started')) + '</span>'; };
+  var gsFoot = function (K, D) { return '<div style="display:grid;gap:8px;border-top:1px solid var(--border-color,#1B2C4B);padding-top:12px"><div class="gs-row" style="font-size:12px;align-items:flex-start"><i class="ti ti-shield-check" aria-hidden="true" style="color:#8EC5FB;margin-top:1px"></i><span class="bl-muted" dir="auto" style="flex:1;min-width:0;color:var(--text-secondary,#93A6C6)">' + e(D.honest || '') + '</span></div>' + (D.app_url ? '<div>' + extA(D.app_url, K.L('gsOpenApp', 'Open in Launchpad'), 'o sm') + '</div>' : '') + '</div>'; };
+  var gsFlash = function (D) { return D.flash ? '<div class="gs-flash" role="status" dir="auto">' + e(D.flash) + '</div>' : ''; };
+  var gsWhen = function (iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) + ' UTC'; };
+  var gsRing = function (v) { v = Math.max(0, Math.min(100, Math.round(+v || 0))); var c = v >= 75 ? '#34D399' : v >= 40 ? '#8EC5FB' : '#5B6B86'; return '<span class="gs-ring" style="--v:' + v + ';--c:' + c + '"><b>' + v + '</b></span>'; };
+  var gsGlow = { lit: '#34D399', partial: '#8EC5FB', dim: '#5B6B86' };
+  var gsNum = function (n) { return n == null ? '-' : fmt(n); };
+  var gsLocked = function (K, D, room) { return '<div class="bl-card bl-white" style="display:grid;gap:10px"><div class="bl-h">' + e(K.L('gsStart', 'Start in Launchpad')) + '</div><div style="font-size:14px;line-height:1.5;color:#4A6488" dir="auto">' + e(D.empty || D.locked || ('Start ' + room + ' for this token in Launchpad. Every room is free during Beta.')) + '</div><div>' + extA(D.app_url, K.L('gsStart', 'Start in Launchpad'), 'a') + '</div></div>'; };
+
+  CARDS['grow.studio'] = function (D, root, K) {
+    var L = K.L, R = D.rooms || [];
+    var S = shell(K, root, { rtl: K.rtl, sr: 'Grow Studio for ' + ((D.token || {}).name || 'your token'), hero: gsHero(K, D.token, L('gsStudio', 'Grow Studio'), L('gsStudioSub', 'Marketing, exchanges and creators, run from this chat.')) });
+    var lead = -1; R.forEach(function (r, i) { if (lead < 0 && r.plan && r.plan.active && r.stat && r.stat.value > 0) lead = i; });
+    S.B.innerHTML = R.map(function (r, i) {
+      var white = i === lead, open = r.open ? Object.assign({ kind: white ? 'primary' : 'quiet' }, r.open) : null;
+      return '<div class="bl-card ' + (white ? 'bl-white' : 'bl-night') + ' gs-room bl-in" style="--i:' + i + '"><div class="gs-row"><div class="bl-h">' + e(r.name) + '</div><span class="gs-sp">' + gsPlan(r.plan) + '</span></div>'
+        + (r.stat ? '<div><div class="gs-big" data-count="' + (+r.stat.value || 0) + '">0</div><div class="bl-muted" style="font-size:13px;margin-top:2px">' + e(r.stat.label) + '</div></div>' : '')
+        + '<div class="bl-muted" style="font-size:13px;line-height:1.45" dir="auto">' + e(r.detail || '') + '</div>'
+        + '<div class="gs-row">' + (r.plan && r.plan.active ? gsBtn(open, white ? 'a' : 'o sm') : extA(r.app_url, L('gsStart', 'Start in Launchpad'), white ? 'a' : 'o sm')) + '</div></div>';
+    }).join('') + gsFoot(K, D);
+    gsWire(root, K); K.count(); K.done();
+  };
+
+  CARDS['cmo.today'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, deck = D.deck || [], sch = D.scheduled || [], U = D.usage, idx = 0, mode = '', prop = D.proposal;
+    if (prop && prop.post) { var pi = deck.findIndex(function (p) { return p.id === prop.post; }); if (pi >= 0) idx = pi; }
+    var S = shell(K, root, { rtl: K.rtl, sr: 'CMO Agents deck for ' + (tok.name || ''), hero: gsHero(K, tok, L('gsCmo', 'CMO Agents'), '', D.publishing_line) });
+    var conn = (D.connections || []).map(function (c) { return '<span class="bl-tag ' + (c.connected ? 't-ok' : 't-mid') + '">' + (c.connected ? '✓ ' : '') + e(c.label) + (c.connected && c.name ? ' ' + e(c.name) : c.connected ? '' : ' - ' + e(L('gsNotConnected', 'not connected'))) + '</span>'; }).join('');
+    S.H.innerHTML = '<div class="gs-row" style="margin-top:12px">' + '<span class="bl-tag ' + (D.publishing ? 't-ok' : 't-open') + '">' + e(D.publishing ? L('gsPubOn', 'Publishing on') : L('gsPubOff', 'Publishing off')) + '</span>' + gsPlan(D.plan) + '</div>';
+    var meter = U ? '<div class="bl-card bl-night" style="display:grid;gap:8px;padding:14px 18px"><div class="gs-row"><span class="bl-muted" style="font-size:13px">' + e(L('gsPostsMonth', 'Posts this month')) + '</span><b class="gs-sp" style="font-size:13px">' + gsNum(U.posts) + ' ' + e(L('gsOf', 'of')) + ' ' + gsNum(U.postsLimit) + '</b></div><div class="gs-meter"><span style="width:' + Math.min(100, U.postsLimit ? Math.round(100 * U.posts / U.postsLimit) : 0) + '%"></span></div><div class="gs-row">' + conn + '</div></div>' : '<div class="gs-row">' + conn + '</div>';
+    var draw = function () {
+      var p = deck[idx], body;
+      if (!D.plan || !D.plan.active) body = gsLocked(K, D, 'CMO Agents');
+      else if (!p) body = '<div class="bl-card bl-white" style="display:grid;gap:8px"><div class="bl-h">' + e(D.empty || 'Nothing waits for you.') + '</div></div>';
+      else {
+        var A = {}; (p.actions || []).forEach(function (a) { A[a.tool + (a.args && a.args.action ? ':' + a.args.action : '')] = a; });
+        var ap = A.cmo_approve, sk = A['cmo_move:skip'], rw = A.cmo_rewrite;
+        var over = p.length > p.limit;
+        var showProp = prop && prop.post === p.id && mode !== 'dismissed';
+        body = '<div class="bl-card bl-white" style="display:grid;gap:12px">'
+          + '<div class="gs-row"><span class="bl-tag t-req">' + e(p.channel_label || p.channel) + '</span>' + (p.planned_at ? '<span class="bl-muted" style="font-size:13px">' + e(gsWhen(p.planned_at)) + '</span>' : '') + (deck.length > 1 ? '<span class="gs-sp gs-row" style="gap:4px"><button class="bl-pill o sm" id="pv" aria-label="Previous"' + (idx ? '' : ' disabled') + '>‹</button><span class="bl-muted" style="font-size:13px">' + (idx + 1) + ' ' + e(L('gsOf', 'of')) + ' ' + deck.length + '</span><button class="bl-pill o sm" id="nx" aria-label="Next"' + (idx < deck.length - 1 ? '' : ' disabled') + '>›</button></span>' : '') + '</div>'
+          + (p.image ? '<img class="gs-img" src="' + e(p.image) + '" alt="" onerror="this.remove()">' : '')
+          + (mode === 'edit' ? '<textarea id="ed" class="gs-ta" maxlength="2200" dir="auto">' + e(p.text) + '</textarea><div class="gs-row"><span id="ln" class="bl-muted" style="font-size:12px"></span><span class="gs-sp gs-row"><button class="bl-pill o sm" id="ec">' + e(L('gsCancel', 'Cancel')) + '</button><button class="bl-pill a sm" id="es">' + e(L('gsSaveEdit', 'Save my edit')) + '</button></span></div>'
+            : '<div class="gs-txt" dir="auto">' + e(p.text) + '</div><div class="gs-row"><span class="bl-muted" style="font-size:12px">' + e([p.angle, ''].filter(Boolean).join('')) + '</span><span class="gs-sp" style="font-size:12px;color:' + (over ? '#B42318' : '#4A6488') + '">' + p.length + ' / ' + p.limit + '</span></div>' + (p.why ? '<div class="gs-why" dir="auto">' + e(p.why) + '</div>' : ''))
+          + (p.held ? '<div class="gs-hold" dir="auto"><b>Held by the Guardian.</b> ' + e(p.hold_reason || '') + '</div>' : '')
+          + (showProp ? '<div style="display:grid;gap:8px;border:1px solid #BFDBFE;background:#F3F8FF;border-radius:14px;padding:12px"><div class="gs-row"><b style="font-size:13px;color:#0A6FCC">' + e(L('gsNewVersion', 'New version')) + '</b>' + (prop.allowed === false ? '<span class="bl-tag t-open">Held</span>' : '') + '</div><div class="gs-txt" dir="auto">' + e(prop.text || '') + '</div>' + (prop.why ? '<div class="gs-why" dir="auto">' + e(prop.why) + '</div>' : '') + ((prop.reasons || []).length ? '<div class="gs-hold" dir="auto">' + e(prop.reasons.join(' ')) + '</div>' : '') + '<div class="gs-row">' + gsBtn({ label: L('gsKeepNew', 'Keep the new version'), tool: 'cmo_save_text', args: { token: tok.id, post: p.id, text: prop.text || '' } }, 'a sm') + '<button class="bl-pill o sm" id="ko">' + e(L('gsKeepOld', 'Keep the old one')) + '</button></div></div>' : '')
+          + (mode === 'rw' && rw ? '<div style="display:grid;gap:8px"><div class="gs-row">' + (D.rewrite_changes || []).map(function (c) { return gsBtn({ label: c.label, tool: 'cmo_rewrite', args: { token: tok.id, post: p.id, change: c.key } }, 'o sm'); }).join('') + '</div><div class="gs-row"><input id="rc" class="bl-in-f" maxlength="200" placeholder="Or say it in your words" style="flex:1;min-width:180px"><button class="bl-pill a sm" id="rg">' + e(L('gsRewrite', 'Rewrite')) + '</button></div></div>' : '')
+          + (mode === 'edit' ? '' : '<div class="gs-row">' + (ap ? '<button class="bl-pill a" data-gs="' + e(gsSay(ap)) + '" style="flex:1;min-width:140px"' + (p.held ? ' disabled title="Fix the held reason first"' : '') + '>' + e(L('gsApprove', 'Approve')) + '</button>' : '') + (rw ? '<button class="bl-pill o" id="rw"><i class="ti ti-sparkles" aria-hidden="true"></i>' + e(L('gsRewrite', 'Rewrite')) + '</button>' : '') + '<button class="bl-pill o" id="eb">' + e(L('gsEdit', 'Edit')) + '</button>' + (sk ? gsBtn(sk, 'o') : '') + '</div>')
+          + '</div>';
+      }
+      var list = sch.length ? '<div class="bl-card bl-night" style="display:grid;gap:4px"><div class="gs-row"><div class="bl-h">' + e(L('gsScheduled', 'Scheduled')) + '</div><span class="gs-sp bl-tag t-mid">' + sch.length + '</span></div><div class="gs-list">' + sch.map(function (s) { return '<div class="gs-li"><div class="gs-row"><span class="bl-tag t-req">' + e(s.channel_label || s.channel) + '</span><span class="bl-muted" style="font-size:12px">' + e(gsWhen(s.planned_at)) + '</span></div><div style="font-size:14px;line-height:1.45;overflow-wrap:anywhere" dir="auto">' + e(s.text) + '</div><div class="gs-row">' + (s.actions || []).map(function (a) { return gsBtn(a, 'o sm'); }).join('') + '</div></div>'; }).join('') + '</div></div>' : '';
+      S.B.innerHTML = gsFlash(D) + meter + body + list + '<div class="gs-row">' + gsBtn({ label: L('gsWeek', "This week's numbers"), tool: 'cmo_report', args: { token: tok.id } }, 'o sm') + '</div>' + gsFoot(K, D);
+      var $ = K.$;
+      if ($('pv')) $('pv').onclick = function () { if (idx) { idx--; mode = ''; draw(); } };
+      if ($('nx')) $('nx').onclick = function () { if (idx < deck.length - 1) { idx++; mode = ''; draw(); } };
+      if ($('rw')) $('rw').onclick = function () { mode = mode === 'rw' ? '' : 'rw'; draw(); };
+      if ($('eb')) $('eb').onclick = function () { mode = 'edit'; draw(); };
+      if ($('ko')) $('ko').onclick = function () { mode = 'dismissed'; draw(); };
+      if ($('ec')) $('ec').onclick = function () { mode = ''; draw(); };
+      if ($('ed')) { var ln = function () { var p2 = deck[idx]; $('ln').textContent = $('ed').value.length + ' / ' + p2.limit; }; $('ed').oninput = ln; ln(); $('ed').focus(); }
+      if ($('es')) $('es').onclick = function () { var t = $('ed').value.trim(), p2 = deck[idx]; if (!t || t === p2.text) { mode = ''; draw(); return; } say(gsSay({ label: L('gsSaveEdit', 'Save my edit'), tool: 'cmo_save_text' }, { token: tok.id, post: p2.id, text: t })); };
+      if ($('rg')) $('rg').onclick = function () { var t = $('rc').value.trim(), p2 = deck[idx]; if (!t) { $('rc').focus(); return; } say(gsSay({ label: L('gsRewrite', 'Rewrite'), tool: 'cmo_rewrite' }, { token: tok.id, post: p2.id, change: 'custom', custom: t })); };
+      if ($('rc')) $('rc').onkeydown = function (ev) { if (ev.key === 'Enter') $('rg').click(); };
+    };
+    gsWire(root, K); draw(); K.done();
+    root.addEventListener('keydown', function (ev) { if (mode || ev.target.closest('input,textarea')) return; if (ev.key === 'ArrowRight' && idx < deck.length - 1) { idx++; draw(); } if (ev.key === 'ArrowLeft' && idx) { idx--; draw(); } });
+  };
+
+  CARDS['cmo.report'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, W = D.week || {}, B = D.best, bio = D.bio_link;
+    var S = shell(K, root, { rtl: K.rtl, sr: 'This week for ' + (tok.name || ''), hero: gsHero(K, tok, L('gsCmo', 'CMO Agents'), L('gsWeek', "This week's numbers"), '') });
+    var st = function (v, l, c) { return '<div class="kt-stat' + (c ? ' ' + c : '') + '"><b data-count="' + (+v || 0) + '">0</b><span>' + e(l) + '</span></div>'; };
+    var delta = W.holdersDelta == null ? '' : '<span class="bl-tag ' + (W.holdersDelta > 0 ? 't-ok' : 't-mid') + '">' + (W.holdersDelta > 0 ? '+' : '') + fmt(W.holdersDelta) + ' in 7 days</span>';
+    var metric = function (m) { m = m || {}; var a = []; if (m.impressions != null) a.push(fmt(m.impressions) + ' views'); if (m.engagements != null) a.push(fmt(m.engagements) + ' engagements'); if (m.clicks != null) a.push(fmt(m.clicks) + ' clicks'); return a.join(' · '); };
+    S.B.innerHTML = '<div class="kt-stats">' + st(W.published, L('gsPublished', 'Published'), 'hot') + st(W.impressions, L('gsImpressions', 'Impressions')) + st(W.engagements, L('gsEngagements', 'Engagements')) + st(W.clicks, L('gsClicks', 'Link clicks')) + '</div>'
+      + '<div class="bl-card bl-night gs-row"><div><div class="bl-muted" style="font-size:13px">' + e(L('gsHolders', 'Holders')) + '</div><div class="gs-big" style="font-size:28px">' + gsNum(W.holders) + '</div></div><span class="gs-sp">' + delta + '</span></div>'
+      + (B ? '<div class="bl-card bl-white" style="display:grid;gap:8px"><div class="gs-row"><div class="bl-h">' + e(L('gsBest', 'Best post')) + '</div><span class="gs-sp bl-tag t-req">' + e(B.channel_label || B.channel) + '</span></div><div class="gs-txt" dir="auto">' + e(B.text) + '</div><div class="bl-muted" style="font-size:13px">' + e(metric(B.metrics)) + '</div></div>' : '')
+      + ((D.recent || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:4px"><div class="bl-h">' + e(L('gsRecent', 'Recent posts')) + '</div><div class="gs-list">' + D.recent.map(function (r) { return '<div class="gs-li"><div class="gs-row"><span class="bl-tag t-req">' + e(r.channel_label || r.channel) + '</span><span class="bl-tag ' + (r.status === 'sent' || r.status === 'posted' ? 't-ok' : r.status === 'unknown' ? 't-open' : 't-mid') + '">' + e(r.status === 'unknown' ? 'check' : r.status) + '</span><span class="bl-muted gs-sp" style="font-size:12px">' + e(gsWhen(r.sent_at)) + '</span></div><div style="font-size:14px;line-height:1.45" dir="auto">' + e(r.text) + '</div><div class="bl-muted" style="font-size:12px">' + e(metric(r.metrics)) + '</div></div>'; }).join('') + '</div></div>' : '')
+      + (bio && bio.url ? '<div class="bl-card bl-night gs-row"><div style="min-width:0;flex:1"><div class="bl-muted" style="font-size:13px">' + e(L('gsBio', 'Bio link')) + (bio.clicks != null ? ' · ' + fmt(bio.clicks) + ' clicks' : '') + '</div><div style="font:500 14px var(--font-mono);overflow-wrap:anywhere">' + e(bio.url || '') + '</div></div><button class="bl-pill no" data-copy="' + e(bio.url || '') + '">' + e(L('gsCopy', 'Copy')) + '</button></div>' : '')
+      + '<div class="bl-muted" style="font-size:12px;color:var(--text-secondary)" dir="auto">' + e(D.note || '') + '</div>'
+      + '<div class="gs-row">' + (D.actions || []).map(function (a) { return gsBtn(a, a.kind === 'primary' ? 'a' : 'o sm'); }).join('') + '</div>' + gsFoot(K, D);
+    gsWire(root, K); K.count(); K.done();
+  };
+
+  var gsVenueSay = function (tok, v) { return gsSay({ label: 'Open the ' + v.name + ' guide', tool: 'listing_guide' }, { token: tok.id, venue: v.key }); };
+  var gsStatusTag = function (s) { if (!s) return ''; var m = { prepared: ['Prepared', 't-mid'], submitted: ['Submitted', 't-req'], in_review: ['In review', 't-req'], live: ['Listed', 't-ok'], declined: ['Declined', 't-open'] }[s] || [s, 't-mid']; return '<small>' + e(m[0]) + '</small>'; };
+
+  CARDS['listing.orbit'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, R = D.rings || [], N = D.next;
+    var S = shell(K, root, { rtl: K.rtl, sr: 'Exchange listing orbit for ' + (tok.name || ''), hero: gsHero(K, tok, L('gsCex', 'Exchange listing'), '', '') });
+    S.H.innerHTML = '<div class="gs-row" style="margin-top:12px">' + gsPlan(D.plan) + '</div>';
+    if (!D.plan || !D.plan.active) { S.B.innerHTML = gsLocked(K, D, 'Exchange listing') + gsFoot(K, D); gsWire(root, K); K.done(); return; }
+    var cx = 210, cy = 200, dots = '', rings = '', n = R.length;
+    R.forEach(function (r, ri) {
+      var rad = 46 + ri * 34; rings += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rad + '" fill="none" stroke="#1B2C4B" stroke-dasharray="2 5"/>';
+      var vs = r.venues || [], start = -50 + ri * 23;
+      vs.forEach(function (v, vi) { var ang = (start + (vs.length > 1 ? vi * (280 / Math.max(1, vs.length - 1)) : 140)) * Math.PI / 180, x = cx + rad * Math.cos(ang), y = cy + rad * Math.sin(ang); dots += '<g class="bl-in" style="--i:' + (ri * 4 + vi) + '"><circle data-v="' + e(v.key) + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (v.status ? 8 : 6.5) + '" fill="' + (gsGlow[v.glow] || '#5B6B86') + '"' + (v.status ? ' stroke="#fff" stroke-width="2"' : '') + '><title>' + e(v.name + ' ' + v.score) + '</title></circle></g>'; });
+    });
+    var svg = '<svg class="gs-orbit" viewBox="0 0 420 400" role="img" aria-label="Venues around your token by readiness">' + rings + '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="url(#gsg)"/><defs><radialGradient id="gsg"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8EC5FB"/></radialGradient></defs><text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#0B2840">' + e(String(tok.symbol || '').slice(0, 7)) + '</text>' + dots + '</svg>';
+    var legend = '<div class="gs-row" style="justify-content:center;font-size:12px"><span class="gs-row" style="gap:5px"><span class="gs-dot" style="background:#34D399"></span>' + e(L('gsReady', 'Ready to apply')) + '</span><span class="gs-row" style="gap:5px"><span class="gs-dot" style="background:#8EC5FB"></span>' + e(L('gsClose', 'Close')) + '</span><span class="gs-row" style="gap:5px"><span class="gs-dot" style="background:#5B6B86"></span>' + e(L('gsNotYet', 'Not yet')) + '</span></div>';
+    var vchip = function (v, i, num) { return '<button class="gs-venue bl-in" style="--i:' + i + '" data-say="' + e(gsVenueSay(tok, v)) + '">' + gsRing(v.score) + '<span>' + (num ? num + '. ' : '') + e(v.name) + '</span>' + gsStatusTag(v.status) + '</button>'; };
+    S.B.innerHTML = '<div class="bl-card bl-night" style="display:grid;gap:10px">' + svg + legend + '</div>'
+      + (N ? '<div class="bl-card bl-white" style="display:grid;gap:8px"><div style="font:600 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:#0A6FCC">' + e(L('gsNextFix', 'Your next fix')) + '</div><div class="bl-h" style="font-size:18px" dir="auto">' + e(N.label) + '</div><div style="font-size:14px;line-height:1.45;color:#4A6488" dir="auto">' + e(N.why || '') + '</div><div>' + extA(D.app_url, L('gsFixIt', 'Fix it in Launchpad'), 'a') + '</div></div>' : '')
+      + ((D.path || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:10px"><div class="bl-h">' + e(L('gsPath', 'Recommended path')) + '</div><div class="gs-row">' + D.path.map(function (v, i) { return vchip(v, i, i + 1); }).join('') + '</div></div>' : '')
+      + R.map(function (r) { return '<div class="bl-card bl-night" style="display:grid;gap:10px"><div><div class="bl-h" style="font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + e(r.label) + '</div><div class="bl-muted" style="font-size:13px;margin-top:2px">' + e(r.line || '') + '</div></div><div class="gs-row">' + (r.venues || []).map(function (v, i) { return vchip(v, i); }).join('') + '</div></div>'; }).join('')
+      + '<div class="bl-muted" style="font-size:12px;color:var(--text-secondary)" dir="auto">' + e(D.note || '') + '</div>'
+      + '<div class="gs-row">' + gsBtn({ label: L('gsPack', 'Your listing pack'), tool: 'listing_pack', args: { token: tok.id } }, 'o sm') + '</div>' + gsFoot(K, D);
+    root.querySelectorAll('circle[data-v]').forEach(function (c) { c.addEventListener('click', function () { var v; R.forEach(function (r) { (r.venues || []).forEach(function (x) { if (x.key === c.dataset.v) v = x; }); }); if (v) say(gsVenueSay(tok, v)); }); });
+    gsWire(root, K); K.done();
+  };
+
+  CARDS['listing.guide'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, V = D.venue || {}, SC = D.score, T = D.tracker, SF = V.safety || {};
+    var S = shell(K, root, { rtl: K.rtl, sr: (V.name || 'Venue') + ' guide for ' + (tok.name || ''), hero: '<div class="gs-row" style="align-items:center;gap:14px">' + (SC ? '<span style="transform:scale(1.6);transform-origin:left center;margin-inline-end:18px">' + gsRing(SC.value) + '</span>' : '') + '<div style="min-width:0"><div style="font:600 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:#DCEBFF">' + e(V.ring_label || '') + '</div><div style="font:600 24px/1.15 var(--f);letter-spacing:-.02em">' + e(V.name || '') + '</div><div style="font-size:13px;color:#DCEBFF">' + e((tok.name || '') + (SC ? ' · ' + SC.met + ' of ' + SC.total + ' asks met' : '')) + '</div></div></div>' });
+    var info = function (l, v) { return v ? '<div><div class="bl-muted" style="font-size:12px">' + e(l) + '</div><div style="font-size:14px;line-height:1.45" dir="auto">' + e(v) + '</div></div>' : ''; };
+    var cost = V.cost ? (V.cost.official ? 'Official: ' + V.cost.official : '') + (V.cost.note ? (V.cost.official ? '. ' : '') + V.cost.note : '') : '';
+    S.B.innerHTML = gsFlash(D)
+      + '<div class="bl-card bl-white" style="display:grid;gap:12px">' + (V.apply_url ? '<div>' + extA(V.apply_url, L('gsApply', 'Open the official application'), 'a') + '</div>' : '') + (V.apply_note ? '<div style="font-size:13px;color:#4A6488" dir="auto">' + e(V.apply_note) + '</div>' : '') + '<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">' + info(L('gsMethod', 'How to apply'), V.method) + info(L('gsCost', 'Cost'), cost) + info(L('gsTimeline', 'Timeline'), V.timeline) + '</div>' + (V.chain_note ? '<div class="gs-why" dir="auto">' + e(V.chain_note) + '</div>' : '') + '</div>'
+      + ((D.checklist || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:10px"><div class="bl-h">' + e(L('gsChecklist', 'What the venue asks, against your token')) + '</div>' + D.checklist.map(function (c) { return '<div class="gs-check"><i class="ti ti-' + (c.done ? 'circle-check' : 'circle-dashed') + '" style="color:' + (c.done ? '#34D399' : c.hard ? '#F8D58F' : '#5B6B86') + '" aria-hidden="true"></i><span style="min-width:0"><span style="font-weight:600">' + e(c.label) + '</span>' + (c.hard && !c.done ? ' <span class="bl-tag t-open">Required</span>' : '') + '<span class="bl-muted" style="display:block;font-size:12px">' + e(c.why || '') + '</span></span></div>'; }).join('') + '</div>' : '')
+      + ((D.asks || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:8px"><div class="bl-h">' + e(L('gsAsks', 'What the venue publishes')) + '</div>' + D.asks.map(function (a) { return '<div style="font-size:13px;line-height:1.5" dir="auto">' + e(a.text) + (a.source ? ' <a href="' + e(a.source) + '" target="_blank" rel="noopener" style="color:#8EC5FB">source</a>' : '') + '</div>'; }).join('') + '</div>' : '')
+      + '<div class="bl-card bl-night" style="display:grid;gap:8px"><div class="bl-h"><i class="ti ti-shield-lock" aria-hidden="true" style="color:#8EC5FB"></i> ' + e(L('gsSafety', 'Stay safe')) + '</div><div style="font-size:13px;line-height:1.5" dir="auto">' + e(SF.note || '') + '</div>' + ((SF.domains || []).length ? '<div class="gs-row">' + SF.domains.map(function (d) { return '<span class="bl-tag t-mid">' + e(d) + '</span>'; }).join('') + '</div>' : '') + (SF.verifyUrl ? '<div>' + extA(SF.verifyUrl, 'Check a contact on the official page', 'no') + '</div>' : '') + ((D.warnings || []).length ? '<div class="bl-muted" style="font-size:12px;line-height:1.5">' + e(D.warnings.slice(0, 2).join(' ')) + '</div>' : '') + '</div>'
+      + ((D.fields || []).length ? '<div class="bl-card bl-white" style="display:grid;gap:4px"><div class="bl-h">' + e(L('gsAnswers', 'Your answers')) + '</div><div class="gs-list">' + D.fields.map(function (f) { var v = f.value || '', over = f.max && v.length > f.max; return '<div class="gs-li"><div class="gs-row"><b style="font-size:13px">' + e(f.label) + '</b><span class="gs-sp" style="font-size:12px;color:' + (over ? '#B42318' : '#4A6488') + '">' + (f.max ? v.length + ' / ' + f.max : '') + '</span><button class="bl-pill o sm" data-copy="' + e(v) + '">' + e(L('gsCopy', 'Copy')) + '</button></div><div style="font-size:13px;line-height:1.5;color:#4A6488;white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">' + e(v) + '</div></div>'; }).join('') + '</div></div>' : '')
+      + (T ? '<div class="bl-card bl-night" style="display:grid;gap:10px"><div class="gs-row"><div class="bl-h">' + e(L('gsTracker', 'Your tracker')) + '</div><span class="gs-sp">' + (T.status ? '<span class="bl-tag t-req">' + e(T.status.replace('_', ' ')) + '</span>' : '<span class="bl-tag t-mid">Not sent</span>') + '</span></div>' + (T.submitted_at ? '<div class="bl-muted" style="font-size:12px">Sent ' + e(String(T.submitted_at).slice(0, 10)) + '</div>' : '') + '<div class="gs-row">' + (D.actions || []).map(function (a) { return gsBtn(a, a.kind === 'primary' && T.status !== 'submitted' ? 'a sm' : 'o sm'); }).join('') + '</div></div>' : '')
+      + '<div class="gs-row">' + gsBtn({ label: L('gsBackOrbit', 'Back to the orbit'), tool: 'listing_orbit', args: { token: tok.id } }, 'o sm') + '</div>' + gsFoot(K, D);
+    gsWire(root, K); K.done();
+  };
+
+  CARDS['listing.pack'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, P = D.pack, F = D.fields || [], O = D.owner_steps || [];
+    var S = shell(K, root, { rtl: K.rtl, sr: 'Listing pack for ' + (tok.name || ''), hero: gsHero(K, tok, L('gsCex', 'Exchange listing'), L('gsPack', 'Your listing pack'), P ? 'Built ' + String(P.built_at).slice(0, 10) + ', ' + (P.documents || []).length + ' files' : 'Not built yet') });
+    var kb = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; };
+    S.B.innerHTML = '<div class="bl-card bl-white" style="display:grid;gap:10px"><div style="font-size:14px;line-height:1.5;color:#4A6488" dir="auto">' + e(D.note || '') + '</div><div>' + extA(D.build_url, L('gsBuild', 'Build in Launchpad'), 'a') + '</div></div>'
+      + (P && (P.documents || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:4px"><div class="bl-h">' + e(L('gsFiles', 'Files')) + '</div><div class="gs-list">' + P.documents.map(function (d) { return '<div class="gs-li" style="grid-template-columns:auto 1fr auto;align-items:center;gap:10px"><i class="ti ti-file-' + (/pdf/i.test(d.kind || d.name) ? 'type-pdf' : /png|svg|logo/i.test(d.kind || d.name) ? 'type-png' : 'text') + '" aria-hidden="true" style="color:#8EC5FB"></i><span style="font-size:14px;overflow-wrap:anywhere">' + e(d.name) + '</span><span class="bl-muted" style="font-size:12px">' + kb(+d.bytes || 0) + '</span></div>'; }).join('') + '</div></div>' : '')
+      + (O.length ? '<div class="bl-card bl-night" style="display:grid;gap:10px"><div class="bl-h">' + e(L('gsSteps', 'Your steps')) + '</div>' + O.map(function (s) { return '<div class="gs-check"><i class="ti ti-' + (s.done ? 'circle-check' : 'circle-dashed') + '" style="color:' + (s.done ? '#34D399' : '#F8D58F') + '" aria-hidden="true"></i><span><span style="font-weight:600">' + e(s.label) + '</span><span class="bl-muted" style="display:block;font-size:12px">' + e(s.why || '') + '</span></span></div>'; }).join('') + '</div>' : '')
+      + (F.length ? '<div class="bl-card bl-white" style="display:grid;gap:4px"><div class="gs-row"><div class="bl-h">' + e(L('gsAnswers', 'Your answers')) + '</div>' + (D.missing ? '<span class="gs-sp bl-tag t-open">' + D.missing + ' ' + e(L('gsNeedsYou', 'need you')) + '</span>' : '') + '</div><div class="gs-list">' + F.map(function (f) { return '<div class="gs-li"><div class="gs-row"><b style="font-size:13px">' + e(f.key.replace(/_/g, ' ')) + '</b>' + (f.missing ? '<span class="bl-tag t-open">' + e(L('gsNeedsYou', 'needs you')) + '</span>' : '') + '<button class="bl-pill o sm gs-sp" data-copy="' + e(f.value) + '">' + e(L('gsCopy', 'Copy')) + '</button></div><div style="font-size:13px;line-height:1.5;color:#4A6488;white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">' + e(f.value) + '</div></div>'; }).join('') + '</div></div>' : '')
+      + '<div class="gs-row">' + gsBtn({ label: L('gsBackOrbit', 'Back to the orbit'), tool: 'listing_orbit', args: { token: tok.id } }, 'o sm') + '</div>' + gsFoot(K, D);
+    gsWire(root, K); K.done();
+  };
+
+  CARDS['kol.shortlist'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, C = D.creators || [], FD = D.find || {};
+    var S = shell(K, root, { rtl: K.rtl, sr: 'Creators for ' + (tok.name || ''), hero: gsHero(K, tok, L('gsKol', 'Influencers'), C.length ? D.count + ' creators on your list' : '', '') });
+    S.H.innerHTML = '<div class="gs-row" style="margin-top:12px">' + gsPlan(D.plan) + '</div>';
+    if (!D.plan || !D.plan.active) { S.B.innerHTML = gsLocked(K, D, 'Influencer Kit') + gsFoot(K, D); gsWire(root, K); K.done(); return; }
+    var card = function (c, i) {
+      var tierTag = c.tier ? '<span class="bl-tag t-req">' + e(c.tier) + (c.sorsa != null ? ' ' + fmt(c.sorsa) : '') + '</span>' : '';
+      return '<div class="bl-card bl-white bl-in" style="--i:' + i + ';display:grid;gap:10px"><div class="gs-row" style="flex-wrap:nowrap"><span class="gs-av">' + (c.avatar ? '<img src="' + e(c.avatar) + '" alt="" onerror="this.remove()">' : '') + e(String(c.name || c.handle || '?').charAt(0).toUpperCase()) + '</span><div style="min-width:0;flex:1"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" dir="auto">' + e(c.name || c.handle) + '</div>' + (c.profile_url ? '<a href="' + e(c.profile_url) + '" target="_blank" rel="noopener" style="font-size:13px;color:#0A6FCC;text-decoration:none">@' + e(c.handle) + '</a>' : '') + '</div><div style="text-align:center"><span style="display:inline-block;transform:scale(1.25)">' + gsRing(c.fit) + '</span><div class="bl-muted" style="font-size:11px;margin-top:4px">' + e(L('gsFit', 'Fit')) + '</div></div></div>'
+        + '<div class="gs-row">' + tierTag + (c.followers != null ? '<span class="bl-tag t-mid">' + usd(c.followers).replace('$', '') + ' ' + e(L('gsFollowers', 'followers')) + '</span>' : '') + (c.engagement != null ? '<span class="bl-tag t-mid">' + (c.engagement * 100).toFixed(1) + '% engagement</span>' : '') + (c.ethos != null ? '<span class="bl-tag t-mid">Ethos ' + fmt(c.ethos) + '</span>' : '') + (c.region ? '<span class="bl-tag t-open">' + e(c.region) + ': restricted</span>' : '') + (c.status && c.status !== 'suggested' ? '<span class="bl-tag t-ok">' + e(c.status) + '</span>' : '') + '</div>'
+        + (c.bio ? '<div style="font-size:13px;line-height:1.45;color:#4A6488" dir="auto">' + e(c.bio) + '</div>' : '')
+        + ((c.reasons || []).length ? '<div style="display:grid;gap:4px">' + c.reasons.map(function (r) { var t = typeof r === 'string' ? r : r.text, tn = typeof r === 'string' ? 'good' : r.tone || 'good'; return '<div class="gs-check" style="font-size:13px"><i class="ti ti-' + (tn === 'good' ? 'check' : tn === 'bad' ? 'x' : 'alert-triangle') + '" style="color:' + (tn === 'good' ? '#0B7A52' : tn === 'bad' ? '#B42318' : '#9A5B00') + '" aria-hidden="true"></i><span dir="auto">' + e(t) + '</span></div>'; }).join('') + '</div>' : '')
+        + (c.rate ? '<div class="bl-muted" style="font-size:12px">' + e(L('gsRate', 'Estimated rate')) + ': ' + usd(c.rate[0]) + ' - ' + usd(c.rate[1]) + '</div>' : '')
+        + '<div class="gs-row">' + (c.actions || []).map(function (a) { return gsBtn(a, a.kind === 'primary' ? 'a sm' : 'o sm'); }).join('') + '</div></div>';
+    };
+    S.B.innerHTML = gsFlash(D)
+      + '<div class="bl-card bl-night" style="display:grid;gap:8px"><div class="gs-row"><div class="bl-h">' + e(L('gsFind', 'Find creators')) + '</div><span class="gs-sp bl-muted" style="font-size:12px">' + gsNum(D.searches_left) + ' ' + e(L('gsSearchesLeft', 'searches left today')) + '</span></div><div class="gs-row"><input id="kw" class="bl-in-f" maxlength="160" placeholder="' + e(L('gsKeywords', 'Topics, separated by commas')) + '" value="' + e((FD.args && FD.args.keywords || D.keywords || []).join(', ')) + '" style="flex:1;min-width:200px"><button class="bl-pill a sm" id="fg"' + (D.searches_left === 0 ? ' disabled' : '') + '>' + e(L('gsFind', 'Find creators')) + '</button></div></div>'
+      + (C.length ? C.map(card).join('') : '<div class="bl-card bl-white" style="font-size:14px;line-height:1.5;color:#4A6488" dir="auto">' + e(D.empty || '') + '</div>')
+      + '<div class="bl-muted" style="font-size:12px;color:var(--text-secondary)" dir="auto">' + e(D.note || '') + '</div>'
+      + '<div class="gs-row">' + gsBtn({ label: L('gsToday', "Today's steps"), tool: 'kol_today', args: { token: tok.id } }, 'o sm') + '</div>' + gsFoot(K, D);
+    var go = function () { var kws = K.$('kw').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6); if (!kws.length) { K.$('kw').focus(); return; } say(gsSay({ label: L('gsFind', 'Find creators'), tool: 'kol_find' }, { token: tok.id, keywords: kws })); };
+    K.$('fg').onclick = go; K.$('kw').onkeydown = function (ev) { if (ev.key === 'Enter') go(); };
+    gsWire(root, K); K.done();
+  };
+
+  CARDS['kol.today'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, T = D.today || [], U = D.upcoming || [];
+    var S = shell(K, root, { rtl: K.rtl, sr: "Today's warm steps for " + (tok.name || ''), hero: gsHero(K, tok, L('gsKol', 'Influencers'), L('gsToday', "Today's steps"), D.how || '') });
+    S.H.innerHTML = '<div class="gs-row" style="margin-top:12px"><span class="bl-tag t-ok">' + gsNum(D.done) + ' ' + e(L('gsDone', 'done')) + '</span>' + gsPlan(D.plan) + '</div>';
+    if (!D.plan || !D.plan.active) { S.B.innerHTML = gsLocked(K, D, 'Influencer Kit') + gsFoot(K, D); gsWire(root, K); K.done(); return; }
+    var url = function (s, text) { if (!s.open_url) return ''; return s.open_url.replace(/([?&]text=)[^&]*/, function (_, k) { return k + encodeURIComponent(text); }); };
+    S.B.innerHTML = gsFlash(D)
+      + (T.length ? T.map(function (s, i) { var A = {}; (s.actions || []).forEach(function (a) { A[a.args && a.args.status] = a; }); return '<div class="bl-card bl-white bl-in" style="--i:' + i + ';display:grid;gap:10px"><div class="gs-row"><span class="bl-tag t-req">' + e(s.kind_label) + '</span><span class="bl-muted" style="font-size:12px">Day ' + e(s.day) + '</span><span class="gs-sp" style="font-weight:600;font-size:14px">' + (s.handle ? '@' + e(s.handle) : e(s.name || '')) + '</span></div>' + (s.target_post_text ? '<div class="gs-q" dir="auto">' + e(s.target_post_text) + '</div>' : '') + '<textarea class="gs-ta" data-st="' + i + '" maxlength="4000" dir="auto">' + e(s.draft || '') + '</textarea><div class="gs-row">' + (s.open_url ? '<a class="bl-pill a sm" data-ox="' + i + '" href="' + e(s.open_url) + '" target="_blank" rel="noopener">' + e(L('gsOpenX', 'Open on X')) + ' <i class="ti ti-external-link" aria-hidden="true"></i></a>' : '') + (A.done ? '<button class="bl-pill o sm" data-sent="' + i + '">' + e(A.done.label) + '</button>' : '') + (A.skipped ? gsBtn(A.skipped, 'o sm') : '') + '</div></div>'; }).join('') : '<div class="bl-card bl-white" style="font-size:14px;line-height:1.5;color:#4A6488" dir="auto">' + e(D.empty || '') + '</div>')
+      + (U.length ? '<div class="bl-card bl-night" style="display:grid;gap:4px"><div class="bl-h">' + e(L('gsUpcoming', 'Coming up')) + '</div><div class="gs-list">' + U.map(function (s) { return '<div class="gs-li"><div class="gs-row"><span class="bl-tag t-mid">' + e(s.kind_label) + '</span><span style="font-size:13px">' + (s.handle ? '@' + e(s.handle) : '') + '</span><span class="gs-sp bl-muted" style="font-size:12px">' + e(s.due_on || '') + '</span></div></div>'; }).join('') + '</div></div>' : '')
+      + '<div class="gs-row">' + (D.actions || []).map(function (a) { return gsBtn(a, 'o sm'); }).join('') + '</div>' + gsFoot(K, D);
+    root.querySelectorAll('textarea[data-st]').forEach(function (ta) { ta.oninput = function () { var i = +ta.dataset.st, a = root.querySelector('[data-ox="' + i + '"]'); if (a) a.href = url(T[i], ta.value); }; });
+    root.querySelectorAll('[data-sent]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.sent, s = T[i], ta = root.querySelector('textarea[data-st="' + i + '"]'), A = (s.actions || []).find(function (a) { return a.args && a.args.status === 'done'; }); var args = Object.assign({}, A.args); if (ta && ta.value.trim() && ta.value.trim() !== (s.draft || '').trim()) args.draft = ta.value.trim(); say(gsSay(A, args)); }; });
+    gsWire(root, K); K.done();
+  };
+
+  CARDS['kol.brief'] = function (D, root, K) {
+    var L = K.L, tok = D.token || {}, C = D.campaign, at = (C && C.attest) || {};
+    var S = shell(K, root, { rtl: K.rtl, sr: 'Creator brief for ' + (tok.name || ''), hero: gsHero(K, tok, 'Influencer Pro Max', L('gsBrief', 'Creator brief'), C ? 'Status: ' + C.status : '') });
+    if (!D.pro_max) { S.B.innerHTML = '<div class="bl-card bl-white" style="display:grid;gap:10px"><div class="bl-h">Influencer Pro Max</div><div style="font-size:14px;line-height:1.5;color:#4A6488" dir="auto">' + e(D.locked || '') + '</div><div>' + extA(D.app_url, L('gsOpenApp', 'Open in Launchpad'), 'a') + '</div></div><div class="bl-card bl-night" style="display:grid;gap:8px"><div class="bl-h">' + e(L('gsClauses', 'Locked clauses')) + '</div>' + (D.clauses || []).map(function (c) { return '<div class="gs-check" style="font-size:13px"><i class="ti ti-lock" style="color:#8EC5FB" aria-hidden="true"></i><span dir="auto">' + e(typeof c === 'string' ? c : c.text || c.label) + '</span></div>'; }).join('') + '</div>' + gsFoot(K, D); gsWire(root, K); K.done(); return; }
+    var goal = (C && C.goal) || '', ch = ((C && C.channels) || []).slice();
+    S.B.innerHTML = gsFlash(D) + '<div class="bl-card bl-white" style="display:grid;gap:14px">'
+      + '<div><div class="tr-lbl" style="font-weight:600;font-size:14px;margin-bottom:6px">' + e(L('gsGoal', 'Goal')) + '</div><div class="gs-row">' + (D.goals || []).map(function (g) { return '<button class="bl-chip" data-goal="' + e(g.key) + '" aria-pressed="' + (g.key === goal) + '">' + e(g.label) + '</button>'; }).join('') + '</div></div>'
+      + '<div><div style="font-weight:600;font-size:14px;margin-bottom:6px">' + e(L('gsChannels', 'Channels')) + '</div><div class="gs-row">' + (D.channels || []).map(function (c) { return '<button class="bl-chip" data-ch="' + e(c.key) + '" aria-pressed="' + (ch.indexOf(c.key) >= 0) + '">' + e(c.label) + '</button>'; }).join('') + '</div></div>'
+      + '<div><div style="font-weight:600;font-size:14px;margin-bottom:6px">' + e(L('gsMessage', 'The message')) + '</div><textarea id="bm" class="gs-ta" maxlength="1200" dir="auto" placeholder="What creators should say, in plain words, from your token\'s facts">' + e((C && C.message) || '') + '</textarea></div>'
+      + '<div><div style="font-weight:600;font-size:14px;margin-bottom:6px">' + e(L('gsComp', 'What each creator is paid')) + '</div><input id="bc" class="bl-in-f" maxlength="300" value="' + e((C && C.compensation) || '') + '" placeholder="For example: $300 per post, paid from escrow after the post is live and disclosed"></div>'
+      + '<div style="display:grid;gap:8px">' + (D.attestations || []).map(function (a) { return '<label class="gs-cb"><input type="checkbox" data-at="' + e(a.key) + '"' + (at[a.key] ? ' checked' : '') + '><span dir="auto">' + e(a.label) + '</span></label>'; }).join('') + '</div>'
+      + '<div id="be" role="alert" style="font-size:13px;color:#B42318"></div><div><button class="bl-pill a" id="bs">' + e(L('gsSaveBrief', 'Save the brief')) + '</button></div></div>'
+      + '<div class="bl-card bl-night" style="display:grid;gap:8px"><div class="bl-h">' + e(L('gsClauses', 'Locked clauses')) + '</div>' + (D.clauses || []).map(function (c) { return '<div class="gs-check" style="font-size:13px"><i class="ti ti-lock" style="color:#8EC5FB" aria-hidden="true"></i><span dir="auto">' + e(typeof c === 'string' ? c : c.text || c.label) + '</span></div>'; }).join('') + '</div>'
+      + ((D.deliveries || []).length ? '<div class="bl-card bl-night" style="display:grid;gap:4px"><div class="bl-h">' + e(L('gsDeliveries', 'Delivered posts')) + '</div><div class="gs-list">' + D.deliveries.map(function (d) { var ck = d.checks || {}; return '<div class="gs-li"><div class="gs-row"><a href="' + e(d.url) + '" target="_blank" rel="noopener" style="color:#8EC5FB;font-size:13px;overflow-wrap:anywhere;min-width:0">' + e(d.url) + '</a><span class="gs-sp bl-tag ' + (d.status === 'verified' ? 't-ok' : 't-mid') + '">' + e(d.status) + '</span></div><div class="gs-row">' + Object.keys(ck).map(function (k) { var v = ck[k]; return typeof v === 'boolean' ? '<span class="bl-tag ' + (v ? 't-ok' : 't-open') + '">' + (v ? '✓ ' : '') + e(k.replace(/_/g, ' ')) + '</span>' : ''; }).join('') + '</div></div>'; }).join('') + '</div></div>' : '')
+      + gsFoot(K, D);
+    root.querySelectorAll('[data-goal]').forEach(function (b) { b.onclick = function () { goal = b.dataset.goal; root.querySelectorAll('[data-goal]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+    root.querySelectorAll('[data-ch]').forEach(function (b) { b.onclick = function () { var k = b.dataset.ch, i = ch.indexOf(k); if (i >= 0) ch.splice(i, 1); else ch.push(k); b.setAttribute('aria-pressed', String(i < 0)); }; });
+    K.$('bs').onclick = function () {
+      var err = function (t) { K.$('be').textContent = t; }, m = K.$('bm').value.trim(), c = K.$('bc').value.trim(), A = {};
+      root.querySelectorAll('[data-at]').forEach(function (x) { A[x.dataset.at] = x.checked; });
+      if (!goal) return err('Pick a goal.'); if (!ch.length) return err('Pick at least one channel.'); if (m.length < 20) return err('Write the message creators should share.'); if (c.length < 3) return err('Say what each creator is paid.');
+      if (!A.no_restricted_regions || !A.compensation_disclosed || !A.no_price_claims) return err('Confirm all three lines to save the brief.');
+      say(gsSay({ label: L('gsSaveBrief', 'Save the brief'), tool: 'kol_save_brief' }, Object.assign({ token: tok.id, goal: goal, channels: ch, message: m, compensation: c }, A)));
+    };
+    gsWire(root, K); K.done();
   };
 
   function render(kind, data, el) {
