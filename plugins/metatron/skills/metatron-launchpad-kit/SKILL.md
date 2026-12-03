@@ -13,7 +13,7 @@ A token's growth team runs right here, as cards in the look of launchpad.metatro
 - the QR poster for the counter,
 - the whole AI team: growth, listing, market and holders, community.
 
-A shared renderer draws the cards; you only pass data. You write the drafts yourself from the desk's facts; the Launchpad saves them, checks every one against its rules, and never posts anything. Launching a new token belongs to metatron-launch-visual.
+A shared renderer draws the cards; you only pass data. You write the drafts yourself from the desk's facts; the Launchpad saves them and checks every one against its rules. Nothing goes out that the owner did not approve. Launching a new token belongs to metatron-launch-visual.
 
 ## Fast by design: the first card in four steps
 
@@ -40,7 +40,7 @@ Rules that keep it fast:
 ```html
 <h2 class="sr-only">{one sentence that sums up the card}</h2>
 <div id="mt"></div>
-<script src="https://cdn.jsdelivr.net/gh/Metatron-S2create/metatron-cards@085390ae872a289076199d3e6b5a0a16c3e33445/cards.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Metatron-S2create/metatron-cards@408d31b5668df5c1a2fced11c62c5c0c05546ff9/cards.min.js"></script>
 <script>window.MetatronCards?MetatronCards.render('{CARD}',{DATA}):document.getElementById('mt').textContent='The card could not load. Say: show it as text.'</script>
 ```
 
@@ -76,12 +76,16 @@ You are the writer. Everything you write follows these rules, and the Launchpad 
 
 These are facts the cards carry. Never soften them, never contradict them:
 
-- Nothing is posted by Metatron. The owner approves, posts by hand on X, Telegram or Instagram, and tells you it went out. Mark a post as posted only after the owner says so.
+- Nothing goes out that the owner did not approve. With CMO Agents and a connected X, Telegram or Discord account, Launchpad publishes an approved post at its time on the owner's own account while Metatron's publishing switch is on, and checks it again first. Otherwise the owner posts by hand and tells you it went out; mark a post as posted only after the owner says so.
 - The Launchpad checks every saved draft for its channel. A draft that breaks a rule is saved as held with the reasons; a held post cannot be approved until it is fixed.
 - A new week moves the owner's untouched week and kit drafts to Skipped, where they can be restored. Approved and posted ones stay.
 - The DEX Screener order is placed and paid by the owner, and acceptance is their decision. Never promise a listing, a price or results.
 - The poster's QR opens the token's own public page, where people see the confirmed facts and add the token to their wallet. It exists only for a live token.
 - Never ask for a private key or seed phrase. Nothing here signs or moves tokens.
+
+## Grow Studio cards
+
+When the Launchpad Grow tools are in this chat (grow_studio, cmo_today, cmo_report, listing_orbit, listing_guide, listing_pack, kol_shortlist, kol_today, kol_brief and their actions), each answers with a plain line and then the card as JSON. Pass that JSON unchanged as DATA and its `card` value as CARD. Every button in these cards sends `{label}: {tool} {json}`: call exactly that tool with exactly that JSON, then show the card it returns, with one sentence at most. Publish now asks for a second tap; exchanges decide on their own and the owner applies from their own account; creator messages are drafts the owner sends by hand.
 
 ## Cards and their data
 
