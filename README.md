@@ -31,7 +31,7 @@ Then say what you need, for example:
 | Application | Stage |
 |---|---|
 | Metatron for Token Launch | Live |
-| Metatron for Payments | Beta, in test mode until your business is verified |
+| Metatron for Payments | Sandbox. Real payments open once your business is verified |
 | Metatron for Tokenized Funds | Beta, no real issuance yet |
 | Metatron for CFO | Early access; its treasury tools run as a sandbox |
 | Metatron for Memberships | Early access |
