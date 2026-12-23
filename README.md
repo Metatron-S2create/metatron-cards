@@ -1,4 +1,58 @@
-# Metatron chat cards
+# Metatron
+
+**The gateway to new finance.** Metatron is the operating system for digital assets, inside the AI you already use. You say what you need in plain words, you see the plan, you approve. Nothing moves without you.
+
+[Website](https://metatron.systems) · [Set it up in your AI](https://launch.metatron.systems/connect) · [LinkedIn](https://www.linkedin.com/company/metatron-systems) · [X](https://x.com/MetatronLaunch)
+
+## Add Metatron to your AI
+
+**Claude, ChatGPT and other assistants:** add this address as a custom connector, then sign in with your Metatron ID. The [setup guide](https://launch.metatron.systems/connect) shows each step.
+
+```
+https://launch.metatron.systems/mcp
+```
+
+**Claude Code:** install the plugin, which brings the connector and one skill per application.
+
+```
+/plugin marketplace add Metatron-S2create/metatron-cards
+/plugin install metatron@metatron
+```
+
+Then say what you need, for example:
+
+- Launch a token called Harbor on Ethereum, 70% to the DEX paired with USDC, keep 30% locked for 12 months
+- I want to tokenize a $5M office building for investors outside the US
+- I want to take a payment for 99 dollars
+- My company holds 10 BTC and $2M in USDC sitting idle
+
+## Where each application stands
+
+| Application | Stage |
+|---|---|
+| Metatron for Token Launch | Live |
+| Metatron for Payments | Beta, in test mode until your business is verified |
+| Metatron for Tokenized Funds | Beta, no real issuance yet |
+| Metatron for CFO | Early access; its treasury tools run as a sandbox |
+| Metatron for Memberships | Early access |
+| Metatron for Institutions | Early access |
+
+The [plugin guide](plugins/metatron/README.md) lists every skill and the detail of each stage.
+
+## How we keep it safe
+
+- Every action waits for your approval.
+- Metatron never asks for, holds or sees a private key or seed phrase, and never holds your funds.
+- Contracts come from fixed, tested templates. AI chooses settings and never writes contract code.
+- You can rehearse on a test network before anything is permanent.
+
+Metatron at metatron.systems has no connection to other companies, wallets or tokens called Metatron. Nothing here is financial, legal or tax advice, or an offer of securities.
+
+Questions: ops@metatron.systems
+
+---
+
+# For developers: the chat cards
 
 One renderer for the Metatron cards in Claude chats. The skills of the Metatron plugin (metatron, metatron-feedback, metatron-launch-visual, metatron-rwa-visual, metatron-rwa-index-visual, metatron-index-visual, metatron-treasury-private-visual, metatron-treasury-public-visual, metatron-treasury-wallet-visual, metatron-buy-visual, metatron-payments-visual, metatron-academy-visual, metatron-launchpad-kit) send data only, so a card renders in seconds and looks the same in every session, in light and dark mode.
 
@@ -21,12 +75,3 @@ os.home is the front door: one tile per rail with its honest status from os_over
 - Partners are never named; the data the tools return carries no firm names.
 
 The skills pin a commit, so a card never changes under a live chat. To release a change, push it, then point the skills at the new commit.
-
-## Install the Metatron plugin in Claude Code
-
-```
-/plugin marketplace add Metatron-S2create/metatron-cards
-/plugin install metatron@metatron
-```
-
-The plugin carries the Metatron connector (https://launch.metatron.systems/mcp) and one skill per rail. In the Claude app, install it from the .plugin file instead.
